@@ -1,0 +1,10 @@
+
+{
+  "name": "RBL Note Printer",
+  "short_name": "RBLNote",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff0000",
+  "icons": []
+}

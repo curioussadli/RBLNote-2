@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>RBL Note Printer</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    textarea { width: 100%; height: 200px; font-size: 16px; }
+    button { padding: 10px 20px; margin-top: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>🧾 RBL Note Printer</h1>
+  <textarea id="note" placeholder="Tulis catatan disini..."></textarea>
+  <button id="printBtn">Cetak</button>
+
+  <script>
+    async function connectAndPrint() {
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [0xffe0]
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(0xffe0);
+        const characteristic = await service.getCharacteristic(0xffe1);
+
+        const text = document.getElementById('note').value + "\n\n";
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        await characteristic.writeValue(data);
+        alert("✅ Berhasil dicetak!");
+      } catch (e) {
+        alert("❌ Gagal: " + e);
+      }
+    }
+    document.getElementById('printBtn').addEventListener('click', connectAndPrint);
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
